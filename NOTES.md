@@ -40,3 +40,7 @@ Environnement : Windows 11, JDK 21 Temurin (21.0.13.1), lundi 30/11/2026.
 - **Est-on exposé ?** Non. La faille passe par l'interpolateur par défaut (`StringSubstitutor.createInterpolator()`), qui évalue `${script:...}`, `${dns:...}` ou `${url:...}`. `LettreRelance` utilise `new StringSubstitutor(map)`, qui ne remplace que les clés de la map. Vérifié avec la version 1.9 : un titre `${java:version}` reste tel quel dans la lettre, alors que l'interpolateur l'évalue.
 - **Pourquoi corriger quand même** : une autre utilisation de la bibliothèque pourrait nous exposer demain. Ignorer la CVE masquerait ce risque, alors que la montée de version ne coûte qu'une ligne.
 - **Changé** : job `securite` (Trivy, HIGH et CRITICAL, action épinglée par SHA) et `commons-text` 1.9 → 1.15.0. Après : 0 vulnérabilité, 18 tests verts. La montée corrige aussi CVE-2025-48924 (MEDIUM) dans `commons-lang3`, dépendance transitive.
+- **Protection de `main`** : ruleset `protection-main` : Pull Request obligatoire, checks `tests-unitaires`, `tests-integration` et `securite` requis, suppression et force-push interdits, aucun contournement possible (administrateur compris).
+- **Preuve** : la [PR n° 7](https://github.com/clementmze/tp-01-mediatheque/pull/7), avec un test volontairement cassé, ne peut pas être fusionnée :
+
+![La PR n° 7 ne peut pas être fusionnée](docs/med-105-merge-bloque.png)
