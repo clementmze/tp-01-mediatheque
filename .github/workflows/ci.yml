@@ -1,0 +1,24 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  tests-unitaires:
+    runs-on: ubuntu-latest
+    steps:
+      # Le runner démarre vide : il faut d'abord y récupérer le code du dépôt
+      - uses: actions/checkout@v7
+
+      # Puis installer le JDK
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      # Enfin, lancer les tests unitaires
+      - name: Tests unitaires
+        run: ./mvnw -B test
