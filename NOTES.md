@@ -26,3 +26,10 @@ Environnement : Windows 11, JDK 21 Temurin (21.0.13.1), lundi 30/11/2026.
 |---|---|---|---|
 | jeudi 26/11/2026 | jeudi 17/12/2026 | jeudi 17/12/2026 | vert |
 | lundi 23/11/2026 | mardi 15/12/2026 | lundi 14/12/2026 | rouge |
+
+## MED-104 - Les tests d'intégration en CI
+
+- **Trouvé** : les tests `*IT` ne tournaient jamais en CI, qui ne lançait que `test`. De plus, sans `MEDIATHEQUE_DB_URL`, Maven les ignore et reste vert : `Tests run: 3, Skipped: 3`, `BUILD SUCCESS`.
+- **Changé** : job `tests-integration` dans `ci.yml`, lancé après `tests-unitaires` (`needs`). PostgreSQL 17 démarre en *service container* avec un *health check*. `./mvnw -B verify -DskipUTs` évite de relancer les tests unitaires.
+- **Garde-fou** : une étape lit `failsafe-summary.xml` et fait échouer le job si un test d'intégration est ignoré ou si aucun n'a tourné. Vérifié sous Linux : vert avec la base (`Skipped: 0`), rouge si on retire `MEDIATHEQUE_DB_URL` ou les classes `*IT`.
+- **Pourquoi un vrai PostgreSQL** : c'est la base de production. Une base en mémoire peut accepter du SQL que PostgreSQL refuse, ou l'inverse, et donc donner un faux vert.

@@ -22,3 +22,50 @@ jobs:
       # Enfin, lancer les tests unitaires
       - name: Tests unitaires
         run: ./mvnw -B test
+
+  tests-integration:
+    # Ne démarre que si les tests unitaires sont verts
+    needs: tests-unitaires
+    runs-on: ubuntu-latest
+
+    # Base jetable : elle n'existe que le temps du job, rien de secret ici
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: mediatheque
+          POSTGRES_USER: mediatheque
+          POSTGRES_PASSWORD: mediatheque
+        ports:
+          - 5432:5432
+        # Les steps attendent que la base soit prête
+        options: >-
+          --health-cmd "pg_isready -U mediatheque -d mediatheque"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      MEDIATHEQUE_DB_URL: jdbc:postgresql://localhost:5432/mediatheque
+      MEDIATHEQUE_DB_USER: mediatheque
+      MEDIATHEQUE_DB_PASSWORD: mediatheque
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      # -DskipUTs : les tests unitaires ont déjà tourné dans l'autre job
+      - name: Tests d'intégration
+        run: ./mvnw -B verify -DskipUTs
+
+      # Sans MEDIATHEQUE_DB_URL, les tests seraient ignorés et le job resterait vert
+      - name: Vérifier qu'aucun test n'a été ignoré
+        run: |
+          rapport=target/failsafe-reports/failsafe-summary.xml
+          cat "$rapport"
+          grep -q '<skipped>0</skipped>' "$rapport"
+          ! grep -q '<completed>0</completed>' "$rapport"
