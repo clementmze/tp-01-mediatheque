@@ -33,3 +33,10 @@ Environnement : Windows 11, JDK 21 Temurin (21.0.13.1), lundi 30/11/2026.
 - **Changé** : job `tests-integration` dans `ci.yml`, lancé après `tests-unitaires` (`needs`). PostgreSQL 17 démarre en *service container* avec un *health check*. `./mvnw -B verify -DskipUTs` évite de relancer les tests unitaires.
 - **Garde-fou** : une étape lit `failsafe-summary.xml` et fait échouer le job si un test d'intégration est ignoré ou si aucun n'a tourné. Vérifié sous Linux : vert avec la base (`Skipped: 0`), rouge si on retire `MEDIATHEQUE_DB_URL` ou les classes `*IT`.
 - **Pourquoi un vrai PostgreSQL** : c'est la base de production. Une base en mémoire peut accepter du SQL que PostgreSQL refuse, ou l'inverse, et donc donner un faux vert.
+
+## MED-105 - Quality gate sécurité et protection de `main`
+
+- **Trouvé** : Trivy signale CVE-2022-42889 (« Text4Shell », CRITICAL) dans `commons-text` 1.9, corrigée en 1.10.0.
+- **Est-on exposé ?** Non. La faille passe par l'interpolateur par défaut (`StringSubstitutor.createInterpolator()`), qui évalue `${script:...}`, `${dns:...}` ou `${url:...}`. `LettreRelance` utilise `new StringSubstitutor(map)`, qui ne remplace que les clés de la map. Vérifié avec la version 1.9 : un titre `${java:version}` reste tel quel dans la lettre, alors que l'interpolateur l'évalue.
+- **Pourquoi corriger quand même** : une autre utilisation de la bibliothèque pourrait nous exposer demain. Ignorer la CVE masquerait ce risque, alors que la montée de version ne coûte qu'une ligne.
+- **Changé** : job `securite` (Trivy, HIGH et CRITICAL, action épinglée par SHA) et `commons-text` 1.9 → 1.15.0. Après : 0 vulnérabilité, 18 tests verts. La montée corrige aussi CVE-2025-48924 (MEDIUM) dans `commons-lang3`, dépendance transitive.
