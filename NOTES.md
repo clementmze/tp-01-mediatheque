@@ -15,3 +15,14 @@ Environnement : Windows 11, JDK 21 Temurin (21.0.13.1), lundi 30/11/2026.
 - **Changé** : création de `.github/workflows/ci.yml` (job `tests-unitaires`, Ubuntu, Java 21 Temurin, `./mvnw -B test`). Fichier renommé en `penalites.properties` par deux `git mv`, car Git sous Windows ne voit pas un simple changement de casse. Aucun test modifié.
 - **Pourquoi personne ne l'a vu** : toute l'équipe travaille sous Windows, sans CI. Le jar, lui, échoue aussi sous Windows : dans une archive, les noms sont sensibles à la casse.
 - **Reste rouge** : les 3 tests du lundi dans `ServiceEmpruntTest`, traités dans MED-103.
+
+## MED-103 - « Les tests étaient rouges lundi »
+
+- **Trouvé** : les 3 tests échouent le lundi **et le dimanche**. Les durées (21, 14, 7 jours) sont des multiples de 7 : le retour tombe le même jour de la semaine que l'emprunt. Le service reporte au mardi, mais le test attendait `LocalDate.now()` + la durée, sans report. Le code avait raison, les tests avaient tort.
+- **Changé** : `ServiceEmprunt` reçoit une `Clock` (l'ancien constructeur garde l'horloge réelle). Les tests utilisent une horloge figée au jeudi 26/11/2026 et des dates écrites en dur. Nouveau test : un livre emprunté le lundi 23/11/2026 est à rendre le mardi 15/12/2026.
+- **Preuve** : sur les 7 jours de la semaine simulés, 18 tests verts chaque jour (avant : 3 rouges le lundi et le dimanche). Sans le report au mardi dans `emprunter()`, le nouveau test échoue.
+
+| Livre emprunté le | Date calculée par le service | Date attendue par l'ancien test | Résultat |
+|---|---|---|---|
+| jeudi 26/11/2026 | jeudi 17/12/2026 | jeudi 17/12/2026 | vert |
+| lundi 23/11/2026 | mardi 15/12/2026 | lundi 14/12/2026 | rouge |
