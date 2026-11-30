@@ -59,4 +59,4 @@ un de ces jours, elle est reportée au mardi suivant.
   Exemple : un livre rendu avec 5 jours de retard → 2 jours facturés → 0,40 €.
 - Les **enfants** ne paient jamais de pénalité.
 - Le montant est plafonné à **5,00 € par emprunt**.
-- Tarifs par jour : livre et BD 0,20 €, DVD 0,50 € (`src/main/resources/Penalites.properties`).
+- Tarifs par jour : livre et BD 0,20 €, DVD 0,50 € (`src/main/resources/penalites.properties`).
