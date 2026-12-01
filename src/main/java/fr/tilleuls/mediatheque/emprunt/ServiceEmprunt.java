@@ -40,10 +40,10 @@ public class ServiceEmprunt {
     }
 
     /**
-     * La médiathèque est fermée le dimanche et le lundi : un retour prévu
-     * ces jours-là est reporté au mardi.
+     * La médiathèque est fermée le dimanche et le lundi : une date qui tombe
+     * un de ces jours est reportée au mardi.
      */
-    static LocalDate premierJourDOuverture(LocalDate date) {
+    public static LocalDate premierJourDOuverture(LocalDate date) {
         LocalDate jour = date;
         while (jour.getDayOfWeek() == DayOfWeek.SUNDAY || jour.getDayOfWeek() == DayOfWeek.MONDAY) {
             jour = jour.plusDays(1);
