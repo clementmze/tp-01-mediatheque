@@ -45,6 +45,15 @@ class CalculateurPenalitesTest {
     }
 
     @Test
+    void un_livre_rendu_avec_trois_jours_de_retard_n_est_pas_facture_cas_de_mme_lefevre() {
+        Adherent mmeLefevre = new Adherent("A-1187", "Martine Lefèvre", Categorie.ADULTE);
+        Document livre = new Document("L-0001", "Le Petit Prince", TypeDocument.LIVRE);
+        Emprunt emprunt = new Emprunt(mmeLefevre, livre, LocalDate.of(2026, 9, 22), LocalDate.of(2026, 10, 13));
+
+        assertEquals(new BigDecimal("0.00"), calculateur.calculer(emprunt, LocalDate.of(2026, 10, 16)));
+    }
+
+    @Test
     void un_retard_au_dela_de_la_tolerance_est_facture() {
         BigDecimal montant = calculateur.calculer(empruntDe(TypeDocument.LIVRE), RETOUR_PREVU.plusDays(6));
 
