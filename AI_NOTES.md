@@ -83,22 +83,83 @@ Prompt : « Pour chacun, propose une méthode de test JUnit 5 qui le tue », ave
 
 ## MED-203 - Les réservations
 
-**Cas listés sans IA**
+**Cas listés avant la génération des tests**
+
+Cette liste n'a pas été faite sans IA : elle a été écrite avec Claude Code à partir de la spécification, avant de faire générer les tests par un agent neuf.
 
 | Règle | Cas | Type (nominal, limite, erreur) |
 |---|---|---|
-| | | |
+| R1 | Document emprunté : réservation acceptée | nominal |
+| R1 | Document disponible en rayon : refus avec message | erreur |
+| R1 | Document rendu et mis de côté pour un autre adhérent | limite, spec muette |
+| R1 | L'emprunteur réserve le document qu'il a lui-même emprunté | limite, spec muette |
+| R2 | Deuxième réservation du même document, la première en attente : refus | erreur |
+| R2 | Deuxième réservation du même document, la première disponible | limite, spec muette |
+| R2 | Nouvelle réservation après expiration de la première : acceptée | limite |
+| R2 | Deux adhérents différents réservent le même document : acceptées | nominal |
+| R3 | Adulte : 3 acceptées, la 4e refusée | limite |
+| R3 | Étudiant : 3 acceptées, la 4e refusée | limite |
+| R3 | Enfant : 1 acceptée, la 2e refusée | limite |
+| R3 | Une réservation expirée ne compte plus | limite |
+| R3 | Une réservation disponible compte-t-elle dans le maximum ? | limite, spec muette |
+| R3 | Les réservations d'un autre adhérent ne comptent pas | nominal |
+| R4 | Réservation acceptée : en attente, datée du jour, sans date limite | nominal |
+| R4 | Plusieurs réservations : servies dans l'ordre | nominal |
+| R5 | Document rendu : la plus ancienne en attente devient disponible, les autres attendent | nominal |
+| R5 | Une réservation expirée, plus ancienne, est ignorée | limite |
+| R5 | Les réservations d'un autre document ne bougent pas | limite |
+| R5 | Document rendu alors qu'une réservation est déjà disponible dessus | limite, spec muette |
+| R6 | Date limite = retour + 3 jours | nominal |
+| R6 | + 3 jours tombe un dimanche, puis un lundi : mardi | limite |
+| R6 | + 3 jours tombe un samedi : pas de report | limite |
+| R7 | Aucune réservation : rien ne se passe | nominal |
+| R7 | Seulement des réservations expirées : rien ne se passe | limite |
+| R8 | Le jour de la date limite : toujours disponible | limite |
+| R8 | Le lendemain : expirée | limite |
+| R8 | Une réservation en attente n'expire jamais | limite |
+| R9 | À l'expiration, la suivante devient disponible, + 3 jours à partir de l'expiration | nominal |
+| R9 | Même calcul avec report au mardi | limite |
+| R9 | Expiration sans personne derrière | limite |
+| R9 | Plusieurs documents expirent le même matin | limite |
+| R9 | Traitement du matin lancé avec plusieurs jours de retard : quel est le jour de l'expiration ? | limite, spec muette |
+| R9 | Réservation retirée par un emprunt classique : elle reste disponible, puis expire ? | limite, spec muette |
+| R1 à R9 | Exemple complet de la spécification | nominal |
 
-**Comparaison avec les tests générés par l'IA**
-- Trouvés par l'IA, pas par moi :
-- Trouvés par moi, pas par l'IA :
+**Tests générés (étape 2)**
+
+Prompt : « Écris les tests JUnit 5 de `ServiceReservation`, à partir de la spécification et du squelette ci-dessous (les méthodes ne sont pas encore implémentées) », avec la spécification, les signatures du squelette et la consigne de citer la règle dans chaque nom (agent neuf, aucun fichier lu). Résultat : 51 tests. Avant l'implémentation, les 47 actifs étaient rouges ; après, ils sont verts. Aucun test n'a été modifié pour passer au vert.
+
+**Comparaison avec la liste ci-dessus**
+- Trouvés par l'IA, pas dans la liste : emprunt d'un autre document (R1), refus sans enregistrement (R1 à R3), un message différent par motif de refus, changement d'année (R6), réservation expirée non renvoyée une seconde fois (R8), traitement relancé le même jour (R9).
+- Dans la liste, pas trouvés par l'IA : l'emprunteur réserve son propre document (R1), un document mis de côté pour un autre adhérent (R1), une réservation retirée par un emprunt classique (R8, R9).
 - Règles supposées par l'IA, absentes de la spécification :
+  - une réservation disponible compte comme « en cours » (R2 et R3, 3 tests), non signalé ;
+  - rendre un document déjà mis de côté ne change rien (R7, 1 test), non signalé ;
+  - le cas d'un traitement lancé en retard (R9) : signalé, et non testé.
+
+Les 4 tests fondés sur une supposition sont gardés mais désactivés (`@Disabled`) jusqu'à la réponse de Nadia. Avec le code actuel, ils seraient verts.
+
+**PIT** : 31 mutants sur 31 tués dans `reservation`, aucun survivant. Score total : 99 % (72/73), couverture de lignes 97 % (155/160). Le seul survivant est celui de MED-202.
+
+**Qualité des tests générés (grille du module 2)**
+
+| Critère | Résultat |
+|---|---|
+| Pertinence | 47 tests conformes à la spécification, 4 fondés sur une supposition |
+| Exécutabilité | Compilent et s'exécutent sans retouche |
+| Reproductibilité | Horloge réglée par le test, aucune date du jour |
+| Couverture | R1 à R9 et l'exemple complet ; il manque 3 cas de la liste |
+| Faux positifs | 0 |
 
 **Décisions validées par Nadia**
 
 | Question posée | Réponse de Nadia |
 |---|---|
-| | |
+| R1 : l'emprunteur peut-il réserver le document qu'il a lui-même emprunté ? Pour l'instant, oui : la règle ne dit pas qui peut réserver. | |
+| R2, R3 : une réservation disponible (mise de côté) est-elle « en cours » ? Pour l'instant, oui. | |
+| R5, R7 : que faire si on rend un document déjà mis de côté ? Pour l'instant, la plus ancienne réservation en attente devient disponible, sinon rien. | |
+| R8, R9 : une réservation retirée par un emprunt classique reste disponible, puis expire, et le suivant est servi alors que le document est sorti. Que faut-il faire ? Pour l'instant, rien : le retrait est hors périmètre. | |
+| R9 : date limite un samedi, médiathèque fermée dimanche et lundi, traitement lancé le mardi. Le « jour de l'expiration » est-il le dimanche ou le mardi ? Pour l'instant, le jour où le traitement est lancé. | |
 
 ## MED-204 - Quality gate de mutation
 
