@@ -8,7 +8,12 @@ on:
 
 jobs:
   tests-unitaires:
-    runs-on: ubuntu-latest
+    strategy:
+      # Un échec sur un système n'annule pas l'autre
+      fail-fast: false
+      matrix:
+        os: [ ubuntu-latest, windows-latest ]
+    runs-on: ${{ matrix.os }}
     steps:
       # Le runner démarre vide : il faut d'abord y récupérer le code du dépôt
       - uses: actions/checkout@v7
@@ -18,9 +23,12 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+          cache: maven
 
       # Enfin, lancer les tests unitaires
+      # Git Bash sous Windows : la même commande convient aux deux systèmes
       - name: Tests unitaires
+        shell: bash
         run: ./mvnw -B test
 
   tests-integration:
@@ -57,6 +65,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+          cache: maven
 
       # -DskipUTs : les tests unitaires ont déjà tourné dans l'autre job
       - name: Tests d'intégration
