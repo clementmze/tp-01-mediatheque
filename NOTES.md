@@ -44,3 +44,16 @@ Environnement : Windows 11, JDK 21 Temurin (21.0.13.1), lundi 30/11/2026.
 - **Preuve** : la [PR n° 7](https://github.com/clementmze/tp-01-mediatheque/pull/7), avec un test volontairement cassé, ne peut pas être fusionnée :
 
 ![La PR n° 7 ne peut pas être fusionnée](docs/med-105-merge-bloque.png)
+
+## MED-106 (bonus) - Une CI rapide, sous Ubuntu et Windows
+
+- **Changé** : matrice `ubuntu-latest` / `windows-latest` pour les tests unitaires, `fail-fast: false`, `cache: maven` dans les deux jobs Java, `shell: bash` pour lancer la même commande sur les deux systèmes. Ruleset adapté : la matrice renomme le check en `tests-unitaires (ubuntu-latest)` et `tests-unitaires (windows-latest)`.
+- **Résultat** : les étapes de test sont bien plus rapides, mais la durée totale ne baisse pas, car `tests-integration` attend maintenant aussi Windows, plus lent.
+- **Débrief** : une CI uniquement sous Windows n'aurait pas détecté MED-102, car Windows ignore la casse des noms de fichiers.
+
+| | Avant | Après, cache vide | Après, cache rempli |
+|---|---|---|---|
+| Tests unitaires (Ubuntu) | 10 à 14 s | 12 s | 4 s |
+| Tests unitaires (Windows) | - | 15 s | 11 s |
+| Tests d'intégration | 12 à 16 s | 14 s | 5 s |
+| Pipeline complète | 56 à 57 s | 71 s | 58 s |
