@@ -58,16 +58,28 @@ L'étape 1 a surtout produit des faux négatifs : le bug était présent et aucu
 
 | | Avant | Après |
 |---|---|---|
-| Couverture de lignes | | |
-| Score de mutation | | |
+| Couverture de lignes | 74 % (90/122) | 74 % (90/122) |
+| Score de mutation | 71 % (35/49) | 73 % (36/49) |
+| Score sur `emprunt` | 93 % (14/15) | 100 % (15/15) |
+| Score sur `penalite` | 95 % (18/19) | 95 % (18/19) |
+
+Les 12 mutants sans couverture sont tous dans les classes de réservation (MED-203). La couverture de lignes n'a pas bougé alors qu'un mutant de plus est tué : elle ne mesure pas la force des tests.
+
+Avant MED-201, `penalite` avait déjà 93 % de couverture de lignes, et PIT montrait un survivant sur la ligne du bug : remplacer le `+ 1` de `joursDeRetard` par `- 1` ne faisait échouer aucun test.
 
 **Mutants survivants**
 
 | Classe, ligne | Mutant | Tué par quel test, ou pourquoi il ne peut pas l'être |
 |---|---|---|
-| | | |
+| `EmpruntRepositoryEnMemoire`, l. 29 | `replaced boolean return with true` | Tué par `les_emprunts_d_un_autre_adherent_ne_comptent_pas_dans_le_quota`. Le filtre laissait passer tous les emprunts, et aucun test n'avait plusieurs adhérents face au quota. |
+| `CalculateurPenalites`, l. 29 | `changed conditional boundary` (`<=` devient `<`) | Équivalent avec toute grille que l'application peut charger. Seule la valeur 0 distingue les deux versions, et tarif x 0 donne aussi 0,00 €. Voir ci-dessous. |
 
-**Test proposé par l'IA, modifié ou rejeté :**
+**Tests proposés par l'IA, modifiés ou rejetés**
+
+Prompt : « Pour chacun, propose une méthode de test JUnit 5 qui le tue », avec la ligne, la description du mutant et le code autour (agent neuf, aucun fichier lu).
+
+- **Rejeté** (mutant `<=`) : l'IA propose une grille sans tarif DVD. Le test tue bien le mutant (vérifié avec PIT : 100 % sur `penalite`), car la version mutée cherche un tarif absent et lève une exception. Mais `GrilleTarifaire.charger()` refuse une grille incomplète : le test fige un détail d'implémentation pour un cas impossible en production. On préfère garder ce survivant, expliqué.
+- **Modifié** (mutant du filtre) : l'IA appelait directement `repository.nombreEmpruntsEnCours`. Le mutant était tué (vérifié), mais le test ne disait rien du métier. Version retenue : un adhérent a 5 emprunts, un autre adhérent doit quand même pouvoir emprunter.
 
 ## MED-203 - Les réservations
 

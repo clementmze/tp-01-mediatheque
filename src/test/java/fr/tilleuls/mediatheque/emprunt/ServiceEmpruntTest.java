@@ -94,6 +94,18 @@ class ServiceEmpruntTest {
     }
 
     @Test
+    void les_emprunts_d_un_autre_adherent_ne_comptent_pas_dans_le_quota() {
+        Adherent autre = new Adherent("A-0051", "Paul Durand", Categorie.ADULTE);
+        for (int i = 1; i <= 5; i++) {
+            service.emprunter(autre, livre("L-030" + i));
+        }
+
+        Emprunt emprunt = service.emprunter(adulte, livre("L-0306"));
+
+        assertEquals(adulte, emprunt.adherent());
+    }
+
+    @Test
     void un_retour_prevu_un_dimanche_est_reporte_au_mardi() {
         LocalDate dimanche = LocalDate.of(2026, 5, 10);
 
